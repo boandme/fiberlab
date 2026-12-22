@@ -59,7 +59,7 @@ export function MediaDesigner() {
               <legend className="px-1 text-xs font-semibold text-muted">Layer {i + 1}</legend>
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label className="label" htmlFor={`df${i}`}>Fibre µm</label>
+                  <label className="label" htmlFor={`df${i}`}>Fibre <span className="normal-case">µm</span></label>
                   <input id={`df${i}`} type="number" step="0.1" min="0.05" className="field tabular" value={l.dfUm} onChange={(e) => setL(i, "dfUm", Number(e.target.value))} />
                 </div>
                 <div>
@@ -67,7 +67,7 @@ export function MediaDesigner() {
                   <input id={`a${i}`} type="number" step="0.01" min="0.005" max="0.4" className="field tabular" value={l.alpha} onChange={(e) => setL(i, "alpha", Number(e.target.value))} />
                 </div>
                 <div>
-                  <label className="label" htmlFor={`L${i}`}>Thick mm</label>
+                  <label className="label" htmlFor={`L${i}`}>Thick <span className="normal-case">mm</span></label>
                   <input id={`L${i}`} type="number" step="0.05" min="0.0005" className="field tabular" value={l.Lmm} onChange={(e) => setL(i, "Lmm", Number(e.target.value))} />
                 </div>
               </div>
