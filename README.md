@@ -1,2 +1,17 @@
-# future-materials-project
-Future Materials Challenge project
+# FiberLab
+
+Design fibrous air-filter media from the fibres up (single-fibre filtration theory: diffusion, interception, impaction,
+Kuwabara flow, slip correction) and see what it does in a DIY air cleaner: fan–filter operating point, clean air delivery
+rate by particle size, and a room's indoor/outdoor smoke ratio.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm test
+```
+
+- `lib/filtration.ts`: particle and single-fibre physics, penetration, pressure drop, quality factor
+- `lib/system.ts`: fan curve, operating point, CADR, room mass balance; `lib/presets.ts`: illustrative media
+- `app/api/media`, `app/api/system`: server API routes
+
+Deploys to Vercel with no configuration and no environment variables. Mechanical capture only (no electret charge).
