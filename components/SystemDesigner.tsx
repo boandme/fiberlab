@@ -117,7 +117,7 @@ export function SystemDesigner({ initialLayers }: { initialLayers?: UiLayer[] })
                 <p className="text-xs text-muted tabular">{res.mediaVelocityCm.toFixed(1)} cm/s through {res.mediaAreaM2.toFixed(1)} m² of media</p>
               </div>
               <div className="card p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted">Clean air (0.3–1 µm)</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">Clean air <span className="normal-case">(0.3–1 µm)</span></p>
                 <p className="mt-1 text-3xl font-semibold tabular text-sage">{Math.round(pm1.cadrCfm)} CFM</p>
                 <p className="text-xs text-muted tabular">{(pm1.efficiency * 100).toFixed(0)}% single-pass efficiency</p>
               </div>

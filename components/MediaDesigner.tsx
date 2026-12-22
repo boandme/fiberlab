@@ -100,7 +100,7 @@ export function MediaDesigner() {
                 ["Quality factor", `${(res.qualityFactor * 1000).toFixed(1)}`, "×10⁻³ /Pa (higher = better)"],
               ].map(([l, v, s]) => (
                 <div key={l} className="card p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">{l}</p>
+                  <p className="text-xs font-semibold tracking-wide text-muted">{l}</p>
                   <p className="mt-1 text-2xl font-semibold tabular text-brand">{v}</p>
                   <p className="text-xs text-muted">{s}</p>
                 </div>
