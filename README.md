@@ -1,6 +1,6 @@
 # FiberLab
 
-**Live site: https://boandme.github.io/future-materials-project/**
+**Live site: https://boandme.github.io/fiberlab/**
 
 Design fibrous air-filter media from the fibres up (single-fibre filtration theory: diffusion, interception, impaction,
 Kuwabara flow, slip correction) and see what it does in a DIY air cleaner: fan–filter operating point, clean air delivery

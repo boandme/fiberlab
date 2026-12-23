@@ -86,5 +86,5 @@ Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Vitest, Playwright, GitH
 Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Vitest, Playwright, GitHub Pages
 
 # Links
-- GitHub: https://github.com/boandme/future-materials-project
-- Website: https://boandme.github.io/future-materials-project/
+- GitHub: https://github.com/boandme/fiberlab
+- Website: https://boandme.github.io/fiberlab/
