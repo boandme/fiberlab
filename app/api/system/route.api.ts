@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { cadr, fanPressure, indoorRatio, rigResistance, CFM } from "@/lib/system";
 import { parseFan, parseLayers, parseNum, parseRig } from "@/lib/validate";
 
@@ -7,10 +6,10 @@ export async function POST(req: Request) {
   try {
     b = await req.json();
   } catch {
-    return NextResponse.json({ ok: false, error: "Request body must be JSON." }, { status: 400 });
+    return Response.json({ ok: false, error: "Request body must be JSON." }, { status: 400 });
   }
   const layers = parseLayers(b.layers);
-  if (typeof layers === "string") return NextResponse.json({ ok: false, error: layers }, { status: 400 });
+  if (typeof layers === "string") return Response.json({ ok: false, error: layers }, { status: 400 });
   const fan = parseFan(b.fan);
   const rig = parseRig(b.rig);
   const volume = parseNum(b.roomM3, 5, 2000, 40);
@@ -23,7 +22,7 @@ export async function POST(req: Request) {
   });
   const room = res.bands.map((bd) => ({ label: bd.label, ...indoorRatio(bd.cadr, volume, ach) }));
   const noCleaner = indoorRatio(0, volume, ach).ratio;
-  return NextResponse.json({
+  return Response.json({
     ok: true,
     flowCfm: res.q / CFM,
     pressureDrop: res.dp,

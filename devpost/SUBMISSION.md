@@ -36,7 +36,7 @@ That struck me as a materials science problem in disguise. How well a filter cle
 - **Room:** a steady-state mass balance, C_in/C_out = a/(a + k_dep + CADR/V).
 
 ## How we built it
-I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS. The physics runs in server API routes (`/api/media`, `/api/system`), and the log-scale and fan-curve charts are custom SVG. All of the filtration theory, the operating-point solver and the room model are my own TypeScript, checked by 11 automated tests (Vitest):
+I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS. The physics lives in two API route handlers (`/api/media`, `/api/system`), which the live GitHub Pages site runs in the browser, and the log-scale and fan-curve charts are custom SVG. All of the filtration theory, the operating-point solver and the room model are custom TypeScript, checked by 11 automated tests (Vitest):
 - slip correction ≈ 2.9 and diffusivity ≈ 6.8×10⁻¹⁰ m²/s at 0.1 µm;
 - the Kuwabara closed form;
 - the most penetrating size falls between 0.05 and 0.8 µm for every preset;
@@ -80,11 +80,11 @@ I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS. The phys
 4. Holder AL, et al. Impact of do-it-yourself air cleaner design on the reduction of simulated wildfire smoke in a controlled chamber environment. Indoor Air. 2022. https://pmc.ncbi.nlm.nih.gov/articles/PMC9828579
 
 # Technologies used
-Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Vitest, Playwright, Vercel
+Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Vitest, Playwright, GitHub Pages
 
 # Built with
-Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Vitest, Playwright, Vercel
+Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Vitest, Playwright, GitHub Pages
 
 # Links
 - GitHub: https://github.com/boandme/future-materials-project
-- Website: PENDING_DEPLOY
+- Website: https://boandme.github.io/future-materials-project/

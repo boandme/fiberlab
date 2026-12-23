@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import { MEDIA } from "@/lib/presets";
 
@@ -64,8 +65,8 @@ export function SystemDesigner({ initialLayers }: { initialLayers?: UiLayer[] })
     const c = new AbortController();
     const body = (n: number) => JSON.stringify({ layers, rig: { filters: n, faceAreaM2: FACE, pleatFactor: pleat }, fan: { p0, qMaxCfm: qMax }, roomM3: room, infiltrationAch: inf });
     const t = setTimeout(() => {
-      fetch("/api/system", { method: "POST", headers: { "Content-Type": "application/json" }, body: body(filters), signal: c.signal }).then((r) => r.json()).then((d) => d.ok && setRes(d)).catch(() => {});
-      fetch("/api/system", { method: "POST", headers: { "Content-Type": "application/json" }, body: body(1), signal: c.signal }).then((r) => r.json()).then((d) => d.ok && setOne(d)).catch(() => {});
+      apiFetch("/api/system", { method: "POST", headers: { "Content-Type": "application/json" }, body: body(filters), signal: c.signal }).then((r) => r.json()).then((d) => d.ok && setRes(d)).catch(() => {});
+      apiFetch("/api/system", { method: "POST", headers: { "Content-Type": "application/json" }, body: body(1), signal: c.signal }).then((r) => r.json()).then((d) => d.ok && setOne(d)).catch(() => {});
     }, 120);
     return () => { c.abort(); clearTimeout(t); };
   }, [layers, filters, pleat, p0, qMax, room, inf]);

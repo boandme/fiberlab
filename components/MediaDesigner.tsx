@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LogChart } from "./LogChart";
@@ -18,7 +19,7 @@ interface Res {
 }
 
 async function run(layers: UiLayer[], U: number, signal?: AbortSignal): Promise<Res | null> {
-  const r = await fetch("/api/media", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ layers, faceVelocityCm: U }), signal });
+  const r = await apiFetch("/api/media", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ layers, faceVelocityCm: U }), signal });
   const d = await r.json();
   return d.ok ? d : null;
 }
