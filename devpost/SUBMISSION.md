@@ -20,6 +20,8 @@ That struck me as a materials science problem in disguise. How well a filter cle
 
   You can compare against preset media: coarse furnace media, fine furnace media, HEPA-type glass microfibre, and nanofibre on spunbond.
 - **Air-cleaner designer.** Put the media in one 20″ filter on a box fan, or in a four-filter cube. Set the pleat factor and the fan curve. FiberLab solves the operating point where fan pressure equals filter resistance, then gives the airflow, the speed through the media, the clean air delivery rate (CADR) by size band, and the steady-state indoor/outdoor smoke ratio for a room you specify.
+- **The first screen shows the point.** The landing page runs the model live: on the same box fan with the same media, one filter gives 58 CFM of clean air and leaves a 40 m³ room at 16% of outdoor smoke, while the four-filter cube gives 208 CFM and 5%.
+- **Room-size check.** Every design is checked against the US EPA sizing chart for particle removal (0.65 CFM of clean air per square foot of floor, for an 8-foot ceiling). The default four-filter cube gives 208 CFM for 0.3–1 µm particles, so it covers a 40 m³ room (about 177 ft², which needs 115 CFM) and rooms up to about 320 ft². Because the model leaves out electret charge, that check is on the safe side.
 - **Check against measurements.** The app compares its predicted gain from one filter to a four-filter cube with Holder et al.'s measurement, and explains why its absolute numbers run low.
 
 ## Scientific principles
@@ -36,7 +38,7 @@ That struck me as a materials science problem in disguise. How well a filter cle
 - **Room:** a steady-state mass balance, C_in/C_out = a/(a + k_dep + CADR/V).
 
 ## How we built it
-I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS. The physics lives in two API route handlers (`/api/media`, `/api/system`), which the live GitHub Pages site runs in the browser, and the log-scale and fan-curve charts are custom SVG. All of the filtration theory, the operating-point solver and the room model are custom TypeScript, checked by 11 automated tests (Vitest):
+I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS. The physics lives in two API route handlers (`/api/media`, `/api/system`), which the live GitHub Pages site runs in the browser, and the log-scale and fan-curve charts are custom SVG. All of the filtration theory, the operating-point solver and the room model are custom TypeScript, checked by 13 automated tests (Vitest):
 - slip correction ≈ 2.9 and diffusivity ≈ 6.8×10⁻¹⁰ m²/s at 0.1 µm;
 - the Kuwabara closed form;
 - the most penetrating size falls between 0.05 and 0.8 µm for every preset;
@@ -78,6 +80,7 @@ I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS. The phys
 2. Bulejko P. Numerical comparison of prediction models for aerosol filtration efficiency applied on a hollow-fiber membrane pore structure. Nanomaterials. 2018. https://pmc.ncbi.nlm.nih.gov/articles/PMC6027286
 3. Lee S, Bui-Vinh D, Baek M, Kwak DB, Lee H. Modeling pressure drop values across ultra-thin nanofiber filters with various ranges of filtration parameters under an aerodynamic slip effect. Sci Rep. 2023. https://www.nature.com/articles/s41598-023-32765-4
 4. Holder AL, et al. Impact of do-it-yourself air cleaner design on the reduction of simulated wildfire smoke in a controlled chamber environment. Indoor Air. 2022. https://pmc.ncbi.nlm.nih.gov/articles/PMC9828579
+5. US Environmental Protection Agency. Guide to Air Cleaners in the Home, 2nd edition: Portable Air Cleaners, Furnace and HVAC Filters (Portable Air Cleaner Sizing for Particle Removal chart). https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home
 
 # Technologies used
 Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Vitest, Playwright, GitHub Pages

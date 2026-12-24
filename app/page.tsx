@@ -1,10 +1,50 @@
 import Link from "next/link";
+import { BOX_FAN, CFM, RIGS, cadr, indoorRatio } from "@/lib/system";
+import { MEDIA } from "@/lib/presets";
+
+/** Live numbers from the same model the air-cleaner page uses (fine furnace media, illustrative box fan, 40 m³ room). */
+function HeroCompare() {
+  const layers = MEDIA.find((m) => m.key === "furnace-fine")!.layers;
+  const rows = [RIGS.single, RIGS.cr].map((rig) => {
+    const r = cadr(layers, rig, BOX_FAN);
+    const pm1 = r.bands.find((b) => b.key === "pm1")!;
+    return { name: rig.name, flow: r.q / CFM, clean: pm1.cadr / CFM, smoke: indoorRatio(pm1.cadr, 40).ratio };
+  });
+  const none = indoorRatio(0, 40).ratio;
+  const max = Math.max(...rows.map((r) => r.clean));
+  return (
+    <figure className="card p-5 shadow-sm">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted">Same box fan, same filter media</p>
+      <div className="mt-4 space-y-5">
+        {rows.map((r) => (
+          <div key={r.name}>
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="font-medium">{r.name}</span>
+              <span className="tabular text-muted">{Math.round(r.flow)} CFM through it</span>
+            </div>
+            <div className="mt-1.5 h-3 rounded-full bg-paper" aria-hidden="true">
+              <div className="h-3 rounded-full bg-brand" style={{ width: `${(r.clean / max) * 100}%` }} />
+            </div>
+            <p className="mt-1 text-sm tabular">
+              <strong>{Math.round(r.clean)} CFM</strong> of clean air (0.3–1 µm) · room smoke <strong>{Math.round(r.smoke * 100)}%</strong> of outdoors
+            </p>
+          </div>
+        ))}
+      </div>
+      <figcaption className="mt-4 border-t border-line pt-3 text-xs text-muted">
+        Four filters spread the same airflow over four times the media, so resistance falls and the fan moves more air. A 40 m³ room with
+        no cleaner sits at {Math.round(none * 100)}% of outdoor smoke. Model values, uncharged media.
+      </figcaption>
+    </figure>
+  );
+}
 
 export default function Home() {
   return (
     <>
       <section className="border-b border-line bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 lg:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 lg:grid-cols-5 lg:py-20">
+          <div className="lg:col-span-3">
           <p className="text-sm font-semibold uppercase tracking-wider text-brand">Materials science for cleaner air</p>
           <h1 className="mt-3 max-w-4xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
             Design a filter material from the fibres up, and <span className="text-brand">see the clean air it delivers.</span>
@@ -17,6 +57,10 @@ export default function Home() {
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/media" className="btn btn-primary !px-5 !py-3 text-base">Design media</Link>
             <Link href="/system" className="btn btn-ghost !px-5 !py-3 text-base">Build an air cleaner</Link>
+          </div>
+          </div>
+          <div className="lg:col-span-2">
+            <HeroCompare />
           </div>
         </div>
       </section>

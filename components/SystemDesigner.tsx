@@ -2,6 +2,7 @@
 import { apiFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import { MEDIA } from "@/lib/presets";
+import { epaSizing } from "@/lib/sizing";
 
 interface UiLayer { dfUm: number; alpha: number; Lmm: number }
 interface Res {
@@ -128,6 +129,7 @@ export function SystemDesigner({ initialLayers }: { initialLayers?: UiLayer[] })
                 <p className="text-xs text-muted tabular">vs {Math.round(res.noCleaner * 100)}% with no cleaner · {res.room[1].cleanAch.toFixed(1)} clean air changes/h</p>
               </div>
             </div>
+            <SizeCheck cadrCfm={pm1.cadrCfm} room={room} />
             <section className="card p-4 sm:p-5" aria-labelledby="fan-h">
               <h2 id="fan-h" className="font-semibold">Where the fan meets the filter</h2>
               <p className="text-sm text-muted">More media area means less resistance at the same flow, so the operating point slides right. This is why multi-filter boxes move so much more air.</p>
@@ -172,5 +174,28 @@ export function SystemDesigner({ initialLayers }: { initialLayers?: UiLayer[] })
         )}
       </div>
     </div>
+  );
+}
+
+function SizeCheck({ cadrCfm, room }: { cadrCfm: number; room: number }) {
+  const z = epaSizing(cadrCfm, room);
+  return (
+    <section aria-labelledby="size-h" className={`rounded-xl border p-4 ${z.ok ? "border-sage/40 bg-sage-soft" : "border-coral/40 bg-coral-soft"}`}>
+      <h2 id="size-h" className="font-semibold">
+        <span className={z.ok ? "text-sage" : "text-coral"}>{z.ok ? "Big enough for this room" : "Too small for this room"}</span>{" "}
+        <span className="font-normal text-muted">by the EPA sizing chart</span>
+      </h2>
+      <p className="mt-1 text-sm text-ink/80">
+        A {room} m³ room is about {Math.round(z.equivFt2)} ft² under an 8-foot ceiling, which needs at least{" "}
+        <strong className="text-ink tabular">{Math.round(z.neededCfm)} CFM</strong>. This design gives{" "}
+        <strong className="text-ink tabular">{Math.round(cadrCfm)} CFM</strong> for 0.3–1 µm particles, enough for a room up to about{" "}
+        <strong className="text-ink tabular">{Math.round(z.maxFt2 / 10) * 10} ft²</strong>.
+        {!z.ok && " Add filters, a deeper pleat or a stronger fan, or use it in a smaller room."}
+      </p>
+      <p className="mt-1 text-xs text-muted">
+        Chart: 0.65 CFM per ft² (US EPA, Guide to Air Cleaners in the Home, 2nd ed.). This model leaves out the electrostatic charge of real
+        furnace filters, so its CADR is on the low side.
+      </p>
+    </section>
   );
 }
