@@ -37,6 +37,10 @@ export default function Method() {
         (log-uniform over the band). The room balance gives indoor/outdoor ratio = a / (a + k_dep + CADR/V), with outdoor-air leakage a,
         deposition 0.2 h⁻¹ and full penetration of outdoor particles through the envelope.
       </p>
+      <p className="mt-2">
+        Room-size check: the US EPA sizing chart for particle removal asks for 0.65 CFM of clean air per square foot of floor (8-foot ceiling).
+        FiberLab converts the room volume to the floor area of an 8-foot room and compares that with the 0.3–1 µm CADR.
+      </p>
       <h2 className="mt-10 text-xl font-semibold">5. Checks</h2>
       <ul className="mt-3 list-disc space-y-1.5 pl-6">
         <li>C_c ≈ 2.9 and D ≈ 6.8×10⁻¹⁰ m²/s at 0.1 µm; the most penetrating size falls between 0.05 and 0.8 µm for every preset.</li>
@@ -55,6 +59,7 @@ export default function Method() {
         <li>Bulejko P. Numerical comparison of prediction models for aerosol filtration efficiency applied on a hollow-fiber membrane pore structure. <i>Nanomaterials</i> 2018. <a className="text-brand underline" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6027286">PMC6027286</a></li>
         <li>Lee S, Bui-Vinh D, Baek M, Kwak DB, Lee H. Modeling pressure drop values across ultra-thin nanofiber filters with various ranges of filtration parameters under an aerodynamic slip effect. <i>Sci Rep</i> 2023. <a className="text-brand underline" href="https://www.nature.com/articles/s41598-023-32765-4">nature.com</a></li>
         <li>Holder AL, et al. Impact of do-it-yourself air cleaner design on the reduction of simulated wildfire smoke in a controlled chamber environment. <i>Indoor Air</i> 2022. <a className="text-brand underline" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9828579">PMC9828579</a></li>
+        <li>US Environmental Protection Agency. <i>Guide to Air Cleaners in the Home</i>, 2nd edition (Portable Air Cleaner Sizing for Particle Removal). <a className="text-brand underline" href="https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home">epa.gov</a></li>
       </ol>
     </article>
   );
