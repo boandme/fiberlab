@@ -4,6 +4,7 @@ import { apiFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import { NumberField } from "./NumberField";
 import { MEDIA } from "@/lib/presets";
+import { aqiToPm25, pm25ToAqi } from "@/lib/aqi";
 import { epaSizing } from "@/lib/sizing";
 import { settleMinutes } from "@/lib/system";
 import { DEFAULT_DESIGN, toQuery, type SharedDesign } from "@/lib/share";
@@ -160,6 +161,7 @@ export function SystemDesigner({ initialLayers, initial = DEFAULT_DESIGN }: { in
         {res && pm1 && (
           <>
             <SizeCheck cadrCfm={pm1.cadrCfm} room={room} design={design} smoke={res.room[1].ratio} none={res.noCleaner} filters={filters} settle={settleMinutes(res.room[1].cleanAch, inf)} />
+            <SmokeToday smoke={res.room[1].ratio} none={res.noCleaner} filters={filters} settle={settleMinutes(res.room[1].cleanAch, inf)} />
             <dl className="sheet grid divide-y divide-rule sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               <div className="p-4">
                 <dt className="text-sm font-medium text-muted">Airflow through the filters</dt>
@@ -367,6 +369,59 @@ function SizeCheck({ cadrCfm, room, design, smoke, none, filters, settle }: { ca
       <p className="mt-2 text-sm text-muted">
         Chart: 0.65 CFM per ft² (US EPA, Guide to Air Cleaners in the Home, 2nd ed.). This model leaves out the electrostatic charge of real
         furnace filters, so its clean air figure is on the low side.
+      </p>
+    </section>
+  );
+}
+
+/** Today's outdoor AQI in, this room's AQI out: the same mass balance, in the number people check on a smoky day. */
+function SmokeToday({ smoke, none, filters, settle }: { smoke: number; none: number; filters: number; settle: number }) {
+  const [aqi, setAqi] = useState(200);
+  const out = aqiToPm25(aqi);
+  const rows = [
+    { label: "Outdoors", pm: out },
+    { label: "This room, no cleaner", pm: out * none },
+    { label: "This room, with this design", pm: out * smoke },
+  ].map((r) => ({ ...r, ...pm25ToAqi(r.pm) }));
+  const room = rows[2];
+  return (
+    <section className="sheet p-4 sm:p-6" aria-labelledby="today-h">
+      <h2 id="today-h" className="text-xl font-semibold">What you would breathe today</h2>
+      <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3">
+        <div className="w-40">
+          <label className="label" htmlFor="aqi">Outdoor AQI now</label>
+          <NumberField id="aqi" min={1} max={1000} value={aqi} onCommit={(n) => setAqi(Math.min(1000, n))} />
+        </div>
+        <p className="min-w-56 flex-1 text-sm text-muted">
+          200 is an example. Look up your area at <a className="link" href="https://fire.airnow.gov/">fire.airnow.gov</a> and type its PM2.5 reading here.
+        </p>
+      </div>
+      <p className="mt-4 text-lg" aria-live="polite">
+        {room.aqi <= 100 ? (
+          <>Run this design and the room settles near <strong className="fig">AQI {room.aqi}</strong> ({room.name.toLowerCase()}) in about {Math.max(1, Math.round(settle))} minutes.</>
+        ) : (
+          <>Even with this design the room stays near <strong className="fig text-smoke">AQI {room.aqi}</strong> ({room.name.toLowerCase()}).{" "}
+            {filters === 1 ? "Switch to the four-filter cube or a smaller room." : "Use a smaller room or a second cleaner, or go somewhere with cleaner air."}</>
+        )}
+      </p>
+      <table className="fig mt-3 w-full text-sm sm:text-base">
+        <caption className="sr-only">Air quality outdoors and in this room, with and without the cleaner</caption>
+        <thead className="border-b-2 border-ink text-left font-sans">
+          <tr><th scope="col" className="py-2 pr-3 font-semibold">Where</th><th scope="col" className="px-3 py-2 text-right font-semibold">PM2.5</th><th scope="col" className="py-2 pl-3 text-right font-semibold">AQI</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.label} className="border-t border-rule align-top">
+              <th scope="row" className="py-2 pr-3 text-left font-sans font-medium">{r.label}</th>
+              <td className="whitespace-nowrap px-3 py-2 text-right">{r.pm < 10 ? r.pm.toFixed(1) : Math.round(r.pm)} µg/m³</td>
+              <td className="py-2 pl-3 text-right"><strong>{r.aqi}</strong> <span className="block font-sans text-sm text-muted">{r.name}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-3 text-sm text-muted">
+        Counts outdoor smoke only, treated as 0.3–1 µm particles, with windows and doors closed. Cooking, candles and smoking indoors add to it. The
+        AQI is defined for a 24-hour average, so read an hourly value as a guide. An inexpensive PM2.5 monitor will tell you what the room really reaches.
       </p>
     </section>
   );

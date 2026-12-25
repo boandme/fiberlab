@@ -45,6 +45,10 @@ export default function Method() {
         Time to clear the room: the same balance over time gives C(t) = C_ss + (C_0 − C_ss) e^(−t/τ) with τ = 1 / (a + k_dep + CADR/V). Starting
         from the no-cleaner level, indoor smoke is nine-tenths of the way to its new level after τ ln 10, assuming a closed, well-mixed room.
       </p>
+      <p className="mt-2">
+        Today&apos;s AQI: the outdoor reading is turned into PM2.5 with EPA&apos;s breakpoints (May 2024), multiplied by the indoor/outdoor ratio for
+        0.3–1 µm particles, and turned back into an AQI. It leaves out indoor sources such as cooking.
+      </p>
       <h2 className="mt-12 border-t border-rule pt-4 text-2xl font-semibold">5. Checks</h2>
       <ul className="mt-3 list-disc space-y-1.5 pl-6">
         <li>C_c ≈ 2.9 and D ≈ 6.8×10⁻¹⁰ m²/s at 0.1 µm; the most penetrating size falls between 0.05 and 0.8 µm for every preset.</li>
@@ -64,6 +68,7 @@ export default function Method() {
         <li>Lee S, Bui-Vinh D, Baek M, Kwak DB, Lee H. Modeling pressure drop values across ultra-thin nanofiber filters with various ranges of filtration parameters under an aerodynamic slip effect. <i>Sci Rep</i> 2023. <a className="link" href="https://www.nature.com/articles/s41598-023-32765-4">nature.com</a></li>
         <li>Holder AL, et al. Impact of do-it-yourself air cleaner design on the reduction of simulated wildfire smoke in a controlled chamber environment. <i>Indoor Air</i> 2022. <a className="link" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9828579">PMC9828579</a></li>
         <li>US Environmental Protection Agency. <i>Guide to Air Cleaners in the Home</i>, 2nd edition (Portable Air Cleaner Sizing for Particle Removal). <a className="link" href="https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home">epa.gov</a></li>
+        <li>US Environmental Protection Agency. Air Quality System: AQI breakpoints. <a className="link" href="https://aqs.epa.gov/aqsweb/documents/codetables/aqi_breakpoints.html">aqs.epa.gov</a></li>
       </ol>
     </article>
   );
