@@ -72,6 +72,7 @@ export function MediaDesigner() {
                   <input id={`L${i}`} type="number" step="0.05" min="0.0005" className="field tabular" value={l.Lmm} onChange={(e) => setL(i, "Lmm", Number(e.target.value))} />
                 </div>
               </div>
+              {i === 0 && <p className="mt-2 text-sm text-muted">Solidity is the share of the layer that is fibre: 0.06 means 6% fibre, 94% air.</p>}
               {layers.length > 1 && <button type="button" className="link mt-2 text-sm" onClick={() => setLayers(layers.filter((_, j) => j !== i))}>Remove layer</button>}
             </fieldset>
           ))}
