@@ -139,6 +139,7 @@ export function SystemDesigner({ initialLayers }: { initialLayers?: UiLayer[] })
               {initialLayers && <option value="custom">From the media designer</option>}
               {MEDIA.map((m) => <option key={m.key} value={m.key}>{m.name}</option>)}
             </select>
+            <p className="mt-1 text-sm text-muted">{mediaKey === "custom" ? "The layers you set on the filter media page." : MEDIA.find((m) => m.key === mediaKey)?.description}</p>
           </div>
           {slider("pleat", "Pleat factor", pleat, setPleat, 1, 12, 0.5, "×", "Folded media area over face area. About 5 for a 1-inch pleated filter.")}
         </fieldset>
