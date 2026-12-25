@@ -69,3 +69,10 @@ input[type="range"] { accent-color: var(--color-clean); min-height: 32px; }
   .print-only { display: block !important; }
 }
 .print-only { display: none; }
+
+/* "Print the build sheet": only the build sheet, on one page */
+@media print {
+  body.print-build *:not(:has(#build)):not(#build):not(#build *) { display: none !important; }
+  body.print-build #build { border: none; font-size: 13pt; }
+  body.print-build .print-only { display: inline !important; }
+}

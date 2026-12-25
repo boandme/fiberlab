@@ -226,18 +226,74 @@ export function SystemDesigner({ initialLayers }: { initialLayers?: UiLayer[] })
   );
 }
 
+/** Side view of the build: where air goes in and out. */
+function BuildDiagram({ filters }: { filters: number }) {
+  const arrow = (x1: number, y1: number, x2: number, y2: number, c: string) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), h = 9;
+    return (
+      <g stroke={c} fill={c} strokeWidth="3">
+        <line x1={x1} y1={y1} x2={x2 - Math.cos(a) * h} y2={y2 - Math.sin(a) * h} />
+        <path d={`M${x2} ${y2} L${x2 - h * Math.cos(a - 0.5)} ${y2 - h * Math.sin(a - 0.5)} L${x2 - h * Math.cos(a + 0.5)} ${y2 - h * Math.sin(a + 0.5)} Z`} stroke="none" />
+      </g>
+    );
+  };
+  const pleats = (x: number, y: number, w: number, h: number, vertical: boolean) => {
+    const n = 8, d: string[] = [];
+    for (let i = 0; i <= n; i++) d.push(vertical ? `${i ? "L" : "M"}${x + (i % 2 ? w : 0)} ${y + (h * i) / n}` : `${i ? "L" : "M"}${x + (w * i) / n} ${y + (i % 2 ? h : 0)}`);
+    return <path d={d.join("")} fill="none" stroke="#1b2124" strokeWidth="1.5" />;
+  };
+  return filters > 1 ? (
+    <svg viewBox="0 0 260 200" className="h-auto w-full max-w-xs" role="img" aria-label="Side view of the cube: smoky room air goes in through the filter walls, clean air comes out of the fan on top">
+      <rect x="70" y="70" width="120" height="110" fill="#fff" stroke="#1b2124" strokeWidth="2.5" />
+      {pleats(74, 74, 14, 102, true)}
+      {pleats(172, 74, 14, 102, true)}
+      <rect x="64" y="46" width="132" height="24" fill="#e4e8e9" stroke="#1b2124" strokeWidth="2.5" />
+      <text x="130" y="62" textAnchor="middle" fontSize="12" fill="#1b2124">box fan, blowing up</text>
+      {arrow(20, 125, 66, 125, "#9b4410")}
+      {arrow(240, 125, 194, 125, "#9b4410")}
+      {arrow(130, 42, 130, 6, "#0a5c6b")}
+      <text x="6" y="110" fontSize="12" fill="#9b4410">room air in</text>
+      <text x="196" y="110" fontSize="12" fill="#9b4410">room air in</text>
+      <text x="138" y="22" fontSize="12" fill="#0a5c6b">clean air out</text>
+      <text x="130" y="195" textAnchor="middle" fontSize="12" fill="#475156">cardboard base</text>
+    </svg>
+  ) : (
+    <svg viewBox="0 0 260 150" className="h-auto w-full max-w-xs" role="img" aria-label="Side view: room air goes in through the filter on the back of the fan, clean air comes out of the front">
+      <rect x="96" y="20" width="16" height="110" fill="#fff" stroke="#1b2124" strokeWidth="2.5" />
+      {pleats(98, 22, 12, 106, true)}
+      <rect x="112" y="20" width="44" height="110" fill="#e4e8e9" stroke="#1b2124" strokeWidth="2.5" />
+      <text x="134" y="145" textAnchor="middle" fontSize="12" fill="#1b2124">box fan</text>
+      {arrow(30, 75, 92, 75, "#9b4410")}
+      {arrow(162, 75, 236, 75, "#0a5c6b")}
+      <text x="22" y="62" fontSize="12" fill="#9b4410">room air in</text>
+      <text x="166" y="62" fontSize="12" fill="#0a5c6b">clean air out</text>
+    </svg>
+  );
+}
+
 function BuildSheet(p: { filters: number; cadrCfm: number; flowCfm: number; room: number; area: number; unit: Unit; ceiling: number; smoke: number }) {
   const z = epaSizing(p.cadrCfm, p.room);
   return (
-    <section className="sheet p-4 sm:p-6" aria-labelledby="build-h">
+    <section id="build" className="sheet p-4 sm:p-6" aria-labelledby="build-h">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="build-h" className="text-xl font-semibold">Build sheet</h2>
-        <button type="button" className="btn btn-ghost no-print" onClick={() => window.print()}>Print the build sheet</button>
+        <h2 id="build-h" className="text-xl font-semibold">Build sheet<span className="print-only text-base font-normal"> for a DIY air cleaner, from FiberLab</span></h2>
+        <button
+          type="button"
+          className="btn btn-ghost no-print"
+          onClick={() => {
+            document.body.classList.add("print-build");
+            window.addEventListener("afterprint", () => document.body.classList.remove("print-build"), { once: true });
+            window.print();
+          }}
+        >
+          Print the build sheet
+        </button>
       </div>
       <div className="mt-3 grid gap-6 md:grid-cols-2">
         <div>
           <h3 className="font-semibold">Parts</h3>
           <ul className="mt-1 list-disc space-y-1 pl-5">{buildParts(p.filters).map((x) => <li key={x}>{x}</li>)}</ul>
+          <div className="mt-3"><BuildDiagram filters={p.filters} /></div>
           {p.filters > 1 && <p className="mt-2 text-sm text-muted">Tape the four filters into a cube with their airflow arrows pointing in, tape the base on, and set the fan on top blowing up and out.</p>}
           {p.filters === 1 && <p className="mt-2 text-sm text-muted">Tape the filter to the intake side of the fan, airflow arrow pointing toward the fan.</p>}
         </div>
