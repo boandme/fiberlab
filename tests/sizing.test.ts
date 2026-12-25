@@ -13,3 +13,15 @@ describe("EPA room sizing", () => {
     expect(epaSizing(390, 40).maxFt2).toBeCloseTo(600, 6);
   });
 });
+
+import { settleMinutes } from "@/lib/system";
+describe("time to clear a room", () => {
+  it("uses the mass-balance time constant", () => {
+    // 8.9 clean air changes/h + 0.5 leakage + 0.2 deposition: tau = 1/9.6 h = 6.25 min; 90% takes tau·ln10
+    expect(settleMinutes(8.9)).toBeCloseTo(6.25 * Math.log(10), 6);
+    expect(settleMinutes(8.9, 0.5, 0.2, 0.5)).toBeCloseTo(6.25 * Math.log(2), 6);
+  });
+  it("takes longer with less clean air", () => {
+    expect(settleMinutes(2)).toBeGreaterThan(settleMinutes(8));
+  });
+});

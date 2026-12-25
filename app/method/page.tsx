@@ -41,6 +41,10 @@ export default function Method() {
         Room-size check: the US EPA sizing chart for particle removal asks for 0.65 CFM of clean air per square foot of floor (8-foot ceiling).
         FiberLab converts the room volume to the floor area of an 8-foot room and compares that with the 0.3–1 µm CADR.
       </p>
+      <p className="mt-2">
+        Time to clear the room: the same balance over time gives C(t) = C_ss + (C_0 − C_ss) e^(−t/τ) with τ = 1 / (a + k_dep + CADR/V). Starting
+        from the no-cleaner level, indoor smoke is nine-tenths of the way to its new level after τ ln 10, assuming a closed, well-mixed room.
+      </p>
       <h2 className="mt-10 border-t border-rule pt-4 text-2xl font-semibold">5. Checks</h2>
       <ul className="mt-3 list-disc space-y-1.5 pl-6">
         <li>C_c ≈ 2.9 and D ≈ 6.8×10⁻¹⁰ m²/s at 0.1 µm; the most penetrating size falls between 0.05 and 0.8 µm for every preset.</li>

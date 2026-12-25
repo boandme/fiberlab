@@ -4,6 +4,7 @@ import { apiFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import { MEDIA } from "@/lib/presets";
 import { epaSizing } from "@/lib/sizing";
+import { settleMinutes } from "@/lib/system";
 import { buildParts, convertCeiling, ROOM_PRESETS, toArea, toVolumeM3, type Unit } from "@/lib/room";
 
 interface UiLayer { dfUm: number; alpha: number; Lmm: number }
@@ -155,7 +156,7 @@ export function SystemDesigner({ initialLayers }: { initialLayers?: UiLayer[] })
       <div className="space-y-6 lg:col-span-8 xl:col-span-9">
         {res && pm1 && (
           <>
-            <SizeCheck cadrCfm={pm1.cadrCfm} room={room} design={design} smoke={res.room[1].ratio} none={res.noCleaner} filters={filters} />
+            <SizeCheck cadrCfm={pm1.cadrCfm} room={room} design={design} smoke={res.room[1].ratio} none={res.noCleaner} filters={filters} settle={settleMinutes(res.room[1].cleanAch, inf)} />
             <dl className="sheet grid divide-y divide-rule sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               <div className="p-4">
                 <dt className="text-sm font-medium text-muted">Airflow through the filters</dt>
@@ -218,7 +219,7 @@ export function SystemDesigner({ initialLayers }: { initialLayers?: UiLayer[] })
                 <span className="fig">· {Math.round(pm1.cadrCfm)} CFM · smoke {Math.round(res.room[1].ratio * 100)}% of outdoors</span></span>
               <span className="link font-semibold">See result</span>
             </a>
-            <BuildSheet filters={filters} cadrCfm={pm1.cadrCfm} flowCfm={res.flowCfm} room={room} area={area} unit={unit} ceiling={ceiling} smoke={res.room[1].ratio} />
+            <BuildSheet filters={filters} cadrCfm={pm1.cadrCfm} flowCfm={res.flowCfm} room={room} area={area} unit={unit} ceiling={ceiling} smoke={res.room[1].ratio} settle={settleMinutes(res.room[1].cleanAch, inf)} />
           </>
         )}
       </div>
@@ -271,7 +272,7 @@ function BuildDiagram({ filters }: { filters: number }) {
   );
 }
 
-function BuildSheet(p: { filters: number; cadrCfm: number; flowCfm: number; room: number; area: number; unit: Unit; ceiling: number; smoke: number }) {
+function BuildSheet(p: { filters: number; cadrCfm: number; flowCfm: number; room: number; area: number; unit: Unit; ceiling: number; smoke: number; settle: number }) {
   const z = epaSizing(p.cadrCfm, p.room);
   return (
     <section id="build" className="sheet p-4 sm:p-6" aria-labelledby="build-h">
@@ -305,6 +306,7 @@ function BuildSheet(p: { filters: number; cadrCfm: number; flowCfm: number; room
               <tr className="border-b border-rule"><th scope="row" className="py-1.5 pr-3 text-left font-sans font-normal">Air moved</th><td className="py-1.5 text-right">{Math.round(p.flowCfm)} CFM</td></tr>
               <tr className="border-b border-rule"><th scope="row" className="py-1.5 pr-3 text-left font-sans font-normal">Clean air, smoke-size particles</th><td className="py-1.5 text-right">{Math.round(p.cadrCfm)} CFM</td></tr>
               <tr className="border-b border-rule"><th scope="row" className="py-1.5 pr-3 text-left font-sans font-normal">Covers by EPA chart</th><td className="py-1.5 text-right">up to {Math.round(z.maxFt2 / 10) * 10} ft²</td></tr>
+              <tr className="border-b border-rule"><th scope="row" className="py-1.5 pr-3 text-left font-sans font-normal">Time to clear the room (90%)</th><td className="py-1.5 text-right">about {Math.max(1, Math.round(p.settle))} min</td></tr>
               <tr><th scope="row" className="py-1.5 pr-3 text-left font-sans font-normal">Indoor smoke, doors closed</th><td className="py-1.5 text-right">{Math.round(p.smoke * 100)}% of outdoors</td></tr>
             </tbody>
           </table>
@@ -318,7 +320,7 @@ function BuildSheet(p: { filters: number; cadrCfm: number; flowCfm: number; room
   );
 }
 
-function SizeCheck({ cadrCfm, room, design, smoke, none, filters }: { cadrCfm: number; room: number; design: string; smoke: number; none: number; filters: number }) {
+function SizeCheck({ cadrCfm, room, design, smoke, none, filters, settle }: { cadrCfm: number; room: number; design: string; smoke: number; none: number; filters: number; settle: number }) {
   const z = epaSizing(cadrCfm, room);
   return (
     <section aria-labelledby="size-h" aria-live="polite" className={`border-2 p-4 sm:p-6 ${z.ok ? "border-clean bg-clean-tint" : "border-smoke bg-smoke-tint"}`}>
@@ -330,7 +332,8 @@ function SizeCheck({ cadrCfm, room, design, smoke, none, filters }: { cadrCfm: n
         <strong className="fig">{Math.round(z.neededCfm)} CFM</strong> of clean air by the EPA sizing chart. This design gives{" "}
         <strong className="fig">{Math.round(cadrCfm)} CFM</strong> for smoke-size particles (0.3–1 µm), enough for a room up to about{" "}
         <strong className="fig">{Math.round(z.maxFt2 / 10) * 10} ft²</strong>, and brings indoor smoke from {Math.round(none * 100)}% to{" "}
-        <strong className="fig">{Math.round(smoke * 100)}%</strong> of outdoors.
+        <strong className="fig">{Math.round(smoke * 100)}%</strong> of outdoors. Switched on in a closed room, it gets nine-tenths of the way there in about{" "}
+        <strong className="fig">{Math.max(1, Math.round(settle))} minutes</strong>.
       </p>
       <p className="mt-2 font-medium">
         {z.ok

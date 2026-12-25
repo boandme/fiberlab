@@ -73,3 +73,13 @@ export function indoorRatio(cadrM3s: number, volumeM3: number, ach = 0.5, deposi
   const clean = (cadrM3s * 3600) / volumeM3;
   return { ratio: ach / (ach + deposition + clean), cleanAch: clean };
 }
+
+/**
+ * Minutes for indoor smoke to fall `frac` of the way from its no-cleaner level to its new steady level once the
+ * cleaner is switched on in a closed room: the same mass balance, C(t) = C_ss + (C_0 - C_ss) e^(-t/tau),
+ * tau = 1 / (a + k + CADR/V) hours.
+ */
+export function settleMinutes(cleanAch: number, ach = 0.5, deposition = 0.2, frac = 0.9) {
+  const tauH = 1 / (ach + deposition + cleanAch);
+  return -Math.log(1 - frac) * tauH * 60;
+}
