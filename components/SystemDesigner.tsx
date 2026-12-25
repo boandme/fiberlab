@@ -110,11 +110,11 @@ export function SystemDesigner({ initialLayers, initial = DEFAULT_DESIGN }: { in
           <div className="flex items-end gap-2">
             <div className="flex-1">
               <label className="label" htmlFor="area">Floor area ({unit === "ft" ? "ft²" : "m²"})</label>
-              <input id="area" type="number" min={1} className="field" value={area} onChange={(e) => setArea(Number(e.target.value))} />
+              <NumberField id="area" min={1} value={area} onCommit={setArea} />
             </div>
             <div className="w-24">
               <label className="label" htmlFor="ceil">Ceiling ({unit})</label>
-              <input id="ceil" type="number" min={1} step={unit === "ft" ? 0.5 : 0.1} className="field" value={ceiling} onChange={(e) => setCeil(Number(e.target.value))} />
+              <NumberField id="ceil" min={1} step={unit === "ft" ? 0.5 : 0.1} value={ceiling} onCommit={setCeil} />
             </div>
           </div>
           <div role="group" aria-label="Units" className="flex gap-2 text-sm">
@@ -272,6 +272,25 @@ function BuildDiagram({ filters }: { filters: number }) {
       <text x="22" y="62" fontSize="12" fill="#9b4410">room air in</text>
       <text x="166" y="62" fontSize="12" fill="#0a5c6b">clean air out</text>
     </svg>
+  );
+}
+
+/** A number box that lets you clear it and type a new value; it only reports positive numbers. */
+function NumberField({ id, value, onCommit, min, step }: { id: string; value: number; onCommit: (n: number) => void; min?: number; step?: number }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => { setText((t) => (Number(t) === value ? t : String(value))); }, [value]);
+  return (
+    <input
+      id={id}
+      type="number"
+      inputMode="decimal"
+      min={min}
+      step={step}
+      className="field"
+      value={text}
+      onChange={(e) => { setText(e.target.value); const n = Number(e.target.value); if (e.target.value !== "" && n > 0) onCommit(n); }}
+      onBlur={() => { if (!(Number(text) > 0)) setText(String(value)); }}
+    />
   );
 }
 
