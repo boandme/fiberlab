@@ -1,4 +1,5 @@
 "use client";
+import { useWidth } from "./useWidth";
 
 export interface LSeries {
   label: string;
@@ -30,7 +31,8 @@ export function LogChart({
   title: string;
   yFmt?: (v: number) => string;
 }) {
-  const W = 1000, H = 330, M = { l: 60, r: 16, t: 16, b: 44 };
+  const [ref, W] = useWidth<HTMLElement>();
+  const H = W < 600 ? 260 : 330, M = { l: 60, r: 16, t: 16, b: 44 };
   const xs = series.flatMap((s) => s.pts.map((p) => p.x));
   const x0 = Math.log10(Math.min(...xs)), x1 = Math.log10(Math.max(...xs));
   const fy = (y: number) => (yLog ? Math.log10(Math.max(y, 10 ** (Math.log10(yMin) - 1))) : y);
@@ -43,33 +45,33 @@ export function LogChart({
   if (yLog) for (let e = Math.ceil(y0); e <= Math.floor(y1); e++) yt.push(10 ** e);
   else for (let i = 0; i <= 5; i++) yt.push(yMin + ((yMax - yMin) * i) / 5);
   return (
-    <figure>
+    <figure ref={ref}>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={title}>
         {yt.map((y) => (
           <g key={y}>
-            <line x1={M.l} x2={W - M.r} y1={sy(y)} y2={sy(y)} stroke="#e7e9ec" />
-            <text x={M.l - 8} y={sy(y) + 4} textAnchor="end" fontSize="12" fill="#4d5a6b" className="tabular">{yFmt(y)}</text>
+            <line x1={M.l} x2={W - M.r} y1={sy(y)} y2={sy(y)} stroke="#e4e8e9" />
+            <text x={M.l - 8} y={sy(y) + 4} textAnchor="end" fontSize="12" fill="#475156" fontFamily="var(--font-mono)">{yFmt(y)}</text>
           </g>
         ))}
         {xt.map((x) => (
           <g key={x}>
-            <line x1={sx(x)} x2={sx(x)} y1={M.t} y2={H - M.b} stroke="#eef0f2" />
-            <text x={sx(x)} y={H - M.b + 18} textAnchor="middle" fontSize="12" fill="#4d5a6b">{x >= 1 ? x : x.toPrecision(1)}</text>
+            <line x1={sx(x)} x2={sx(x)} y1={M.t} y2={H - M.b} stroke="#e4e8e9" />
+            <text x={sx(x)} y={H - M.b + 18} textAnchor="middle" fontSize="12" fill="#475156" fontFamily="var(--font-mono)">{x >= 1 ? x : x.toPrecision(1)}</text>
           </g>
         ))}
         {marker && (
           <g>
-            <line x1={sx(marker.x)} x2={sx(marker.x)} y1={M.t} y2={H - M.b} stroke="#5b3fd6" strokeDasharray="4 4" />
-            <text x={sx(marker.x) + 6} y={M.t + 14} fontSize="12" fontWeight="600" fill="#4328b0">{marker.label}</text>
+            <line x1={sx(marker.x)} x2={sx(marker.x)} y1={M.t} y2={H - M.b} stroke="#9b4410" strokeDasharray="4 4" />
+            <text x={sx(marker.x) + 6} y={M.t + 14} fontSize="12" fontWeight="600" fill="#7a340b">{marker.label}</text>
           </g>
         )}
         {series.map((s) => (
           <path key={s.label} d={s.pts.map((p, i) => `${i ? "L" : "M"}${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`).join("")} fill="none" stroke={s.color} strokeWidth={s.width ?? 2.2} strokeDasharray={s.dashed ? "6 4" : undefined} />
         ))}
-        <text x={14} y={(H - M.b + M.t) / 2} transform={`rotate(-90 14 ${(H - M.b + M.t) / 2})`} textAnchor="middle" fontSize="12" fill="#4d5a6b">{yLabel}</text>
-        <text x={(W + M.l) / 2} y={H - 6} textAnchor="middle" fontSize="12" fill="#4d5a6b">{xLabel}</text>
+        <text x={14} y={(H - M.b + M.t) / 2} transform={`rotate(-90 14 ${(H - M.b + M.t) / 2})`} textAnchor="middle" fontSize="12" fill="#475156">{yLabel}</text>
+        <text x={(W + M.l) / 2} y={H - 6} textAnchor="middle" fontSize="12" fill="#475156">{xLabel}</text>
       </svg>
-      <figcaption className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+      <figcaption className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
         {series.map((s) => (
           <span key={s.label} className="flex items-center gap-1.5">
             <svg width="18" height="8" aria-hidden="true"><path d="M0 4h18" stroke={s.color} strokeWidth="2.5" strokeDasharray={s.dashed ? "5 3" : undefined} /></svg>
