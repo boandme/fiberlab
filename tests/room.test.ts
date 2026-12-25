@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildParts, convertCeiling, ROOM_PRESETS, toArea, toVolumeM3 } from "@/lib/room";
+import { buildParts, convertCeiling, presetLabel, ROOM_PRESETS, toArea, toVolumeM3 } from "@/lib/room";
 
 describe("room size", () => {
   it("converts floor area and ceiling to volume and back", () => {
@@ -27,5 +27,13 @@ describe("room size", () => {
     expect(buildParts(1)).toHaveLength(3);
     expect(buildParts(4)[0]).toMatch(/^4 × /);
     expect(buildParts(4).some((p) => p.includes("cardboard"))).toBe(true);
+  });
+});
+
+describe("preset labels", () => {
+  it("shows the room in metres when metres are chosen", () => {
+    expect(presetLabel(ROOM_PRESETS[0], "ft")).toBe("Bedroom, 12 × 12 ft");
+    expect(presetLabel(ROOM_PRESETS[0], "m")).toBe("Bedroom, 3.7 × 3.7 m");
+    expect(presetLabel(ROOM_PRESETS[1], "m")).toBe("Living room, 4.9 × 6.1 m");
   });
 });

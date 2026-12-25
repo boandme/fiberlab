@@ -33,3 +33,9 @@ export function buildParts(filters: number) {
   if (filters > 1) parts.push("1 × piece of cardboard about 20 × 20 inch for the base");
   return parts;
 }
+
+/** A preset's label in the chosen units, e.g. "Bedroom, 12 × 12 ft" or "Bedroom, 3.7 × 3.7 m". */
+export function presetLabel(p: { label: string }, unit: Unit) {
+  if (unit === "ft") return p.label;
+  return p.label.replace(/(\d+) × (\d+) ft/, (_, a, b) => `${(+a / FT_PER_M).toFixed(1)} × ${(+b / FT_PER_M).toFixed(1)} m`);
+}

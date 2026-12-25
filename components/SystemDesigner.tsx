@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { MEDIA } from "@/lib/presets";
 import { epaSizing } from "@/lib/sizing";
 import { settleMinutes } from "@/lib/system";
-import { buildParts, convertCeiling, ROOM_PRESETS, toArea, toVolumeM3, type Unit } from "@/lib/room";
+import { buildParts, convertCeiling, presetLabel, ROOM_PRESETS, toArea, toVolumeM3, type Unit } from "@/lib/room";
 
 interface UiLayer { dfUm: number; alpha: number; Lmm: number }
 interface Res {
@@ -104,7 +104,7 @@ export function SystemDesigner({ initialLayers }: { initialLayers?: UiLayer[] })
         <fieldset className="sheet space-y-3 p-4">
           <legend className="cond -ml-1 px-1 text-lg font-semibold">Your room</legend>
           <div className="flex flex-wrap gap-2">
-            {ROOM_PRESETS.map((p) => <button key={p.key} type="button" className="btn btn-ghost !min-h-10 !px-3 text-sm" onClick={() => preset(p)}>{p.label}</button>)}
+            {ROOM_PRESETS.map((p) => <button key={p.key} type="button" className="btn btn-ghost !min-h-10 !px-3 text-sm" onClick={() => preset(p)}>{presetLabel(p, unit)}</button>)}
           </div>
           <div className="flex items-end gap-2">
             <div className="flex-1">
