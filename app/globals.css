@@ -9,7 +9,7 @@
  *   bench   page background; sheet = panels
  *   clean   clean air, filter resistance, primary action
  *   smoke   outdoor smoke, warnings, operating point
- * Spacing: Tailwind 4px scale, used only at 1, 2, 3, 4, 6, 8, 12, 16.
+ * Spacing: Tailwind 4px scale at 1, 2, 3, 4, 5, 6, 8, 12, 16 (0.5 and 1.5 only inside tight inline groups).
  */
 @theme {
   --color-ink: #1b2124;
