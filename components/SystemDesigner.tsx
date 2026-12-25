@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { MEDIA } from "@/lib/presets";
 import { epaSizing } from "@/lib/sizing";
 import { settleMinutes } from "@/lib/system";
+import { DEFAULT_DESIGN, toQuery, type SharedDesign } from "@/lib/share";
 import { buildParts, convertCeiling, presetLabel, ROOM_PRESETS, toArea, toVolumeM3, type Unit } from "@/lib/room";
 
 interface UiLayer { dfUm: number; alpha: number; Lmm: number }
@@ -55,17 +56,17 @@ function FanChart({ r }: { r: Res }) {
   );
 }
 
-export function SystemDesigner({ initialLayers }: { initialLayers?: UiLayer[] }) {
-  const [layers, setLayers] = useState<UiLayer[]>(initialLayers ?? toUi("furnace-fine"));
-  const [mediaKey, setMediaKey] = useState(initialLayers ? "custom" : "furnace-fine");
-  const [filters, setFilters] = useState(4);
-  const [pleat, setPleat] = useState(5);
-  const [p0, setP0] = useState(40);
-  const [qMax, setQMax] = useState(2000);
-  const [room, setRoom] = useState(40);
-  const [unit, setUnit] = useState<Unit>("ft");
-  const [ceiling, setCeiling] = useState(8);
-  const [inf, setInf] = useState(0.5);
+export function SystemDesigner({ initialLayers, initial = DEFAULT_DESIGN }: { initialLayers?: UiLayer[]; initial?: SharedDesign }) {
+  const [layers, setLayers] = useState<UiLayer[]>(initialLayers ?? toUi(initial.media));
+  const [mediaKey, setMediaKey] = useState(initialLayers ? "custom" : initial.media);
+  const [filters, setFilters] = useState(initial.filters);
+  const [pleat, setPleat] = useState(initial.pleat);
+  const [p0, setP0] = useState(initial.p0);
+  const [qMax, setQMax] = useState(initial.qMax);
+  const [room, setRoom] = useState(initial.room);
+  const [unit, setUnit] = useState<Unit>(initial.unit);
+  const [ceiling, setCeiling] = useState(initial.ceiling);
+  const [inf, setInf] = useState(initial.inf);
   const [res, setRes] = useState<Res | null>(null);
   const [one, setOne] = useState<Res | null>(null);
 
@@ -220,6 +221,7 @@ export function SystemDesigner({ initialLayers }: { initialLayers?: UiLayer[] })
                 <span className="fig">· {Math.round(pm1.cadrCfm)} CFM · smoke {Math.round(res.room[1].ratio * 100)}% of outdoors</span></span>
               <span className="link font-semibold">See result</span>
             </a>
+            <ShareLink query={toQuery({ room, unit, ceiling, filters, pleat, p0, qMax, inf, media: mediaKey === "custom" ? DEFAULT_DESIGN.media : mediaKey }) + (mediaKey === "custom" ? `&layers=${encodeURIComponent(JSON.stringify(layers))}` : "")} />
             <BuildSheet filters={filters} cadrCfm={pm1.cadrCfm} flowCfm={res.flowCfm} room={room} area={area} unit={unit} ceiling={ceiling} smoke={res.room[1].ratio} settle={settleMinutes(res.room[1].cleanAch, inf)} />
           </>
         )}
@@ -270,6 +272,24 @@ function BuildDiagram({ filters }: { filters: number }) {
       <text x="22" y="62" fontSize="12" fill="#9b4410">room air in</text>
       <text x="166" y="62" fontSize="12" fill="#0a5c6b">clean air out</text>
     </svg>
+  );
+}
+
+function ShareLink({ query }: { query: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "show">("idle");
+  const url = typeof window === "undefined" ? "" : `${window.location.origin}${window.location.pathname}?${query}`;
+  return (
+    <div className="no-print flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        className="btn btn-ghost"
+        onClick={() => navigator.clipboard?.writeText(url).then(() => setState("copied"), () => setState("show")) ?? setState("show")}
+      >
+        Copy a link to this design
+      </button>
+      <span role="status" className="text-sm text-muted">{state === "copied" ? "Link copied. Anyone who opens it sees this room and build." : ""}</span>
+      {state === "show" && <input readOnly aria-label="Link to this design" className="field max-w-xl" value={url} onFocus={(e) => e.target.select()} />}
+    </div>
   );
 }
 

@@ -2,6 +2,8 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { SystemDesigner } from "./SystemDesigner";
+import { fromQuery } from "@/lib/share";
+import { MEDIA } from "@/lib/presets";
 
 type Layer = { dfUm: number; alpha: number; Lmm: number };
 
@@ -16,8 +18,9 @@ function parseLayers(value?: string): Layer[] | undefined {
 }
 
 function Inner() {
-  const value = useSearchParams().get("layers") ?? undefined;
-  return <SystemDesigner initialLayers={parseLayers(value)} />;
+  const sp = useSearchParams();
+  const value = sp.get("layers") ?? undefined;
+  return <SystemDesigner initialLayers={parseLayers(value)} initial={fromQuery(new URLSearchParams(sp.toString()), MEDIA.map((m) => m.key))} />;
 }
 
 /** SystemDesigner, starting from the ?layers= value in the URL when there is one. */
