@@ -3,6 +3,7 @@ import { apiFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LogChart } from "./LogChart";
+import { NumberField } from "./NumberField";
 import { MEDIA } from "@/lib/presets";
 
 interface UiLayer { dfUm: number; alpha: number; Lmm: number }
@@ -61,15 +62,15 @@ export function MediaDesigner() {
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <label className="label" htmlFor={`df${i}`}>Fibre µm</label>
-                  <input id={`df${i}`} type="number" step="0.1" min="0.05" className="field tabular" value={l.dfUm} onChange={(e) => setL(i, "dfUm", Number(e.target.value))} />
+                  <NumberField id={`df${i}`} className="field tabular" step={0.1} min={0.05} value={l.dfUm} onCommit={(n) => setL(i, "dfUm", n)} />
                 </div>
                 <div>
                   <label className="label" htmlFor={`a${i}`}>Solidity</label>
-                  <input id={`a${i}`} type="number" step="0.01" min="0.005" max="0.4" className="field tabular" value={l.alpha} onChange={(e) => setL(i, "alpha", Number(e.target.value))} />
+                  <NumberField id={`a${i}`} className="field tabular" step={0.01} min={0.005} max={0.4} value={l.alpha} onCommit={(n) => setL(i, "alpha", n)} />
                 </div>
                 <div>
                   <label className="label" htmlFor={`L${i}`}>Thick mm</label>
-                  <input id={`L${i}`} type="number" step="0.05" min="0.0005" className="field tabular" value={l.Lmm} onChange={(e) => setL(i, "Lmm", Number(e.target.value))} />
+                  <NumberField id={`L${i}`} className="field tabular" step={0.05} min={0.0005} value={l.Lmm} onCommit={(n) => setL(i, "Lmm", n)} />
                 </div>
               </div>
               {i === 0 && <p className="mt-2 text-sm text-muted">Solidity is the share of the layer that is fibre: 0.06 means 6% fibre, 94% air.</p>}

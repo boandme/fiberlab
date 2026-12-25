@@ -2,6 +2,7 @@
 import { useWidth } from "./useWidth";
 import { apiFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
+import { NumberField } from "./NumberField";
 import { MEDIA } from "@/lib/presets";
 import { epaSizing } from "@/lib/sizing";
 import { settleMinutes } from "@/lib/system";
@@ -272,25 +273,6 @@ function BuildDiagram({ filters }: { filters: number }) {
       <text x="22" y="62" fontSize="12" fill="#9b4410">room air in</text>
       <text x="166" y="62" fontSize="12" fill="#0a5c6b">clean air out</text>
     </svg>
-  );
-}
-
-/** A number box that lets you clear it and type a new value; it only reports positive numbers. */
-function NumberField({ id, value, onCommit, min, step }: { id: string; value: number; onCommit: (n: number) => void; min?: number; step?: number }) {
-  const [text, setText] = useState(String(value));
-  useEffect(() => { setText((t) => (Number(t) === value ? t : String(value))); }, [value]);
-  return (
-    <input
-      id={id}
-      type="number"
-      inputMode="decimal"
-      min={min}
-      step={step}
-      className="field"
-      value={text}
-      onChange={(e) => { setText(e.target.value); const n = Number(e.target.value); if (e.target.value !== "" && n > 0) onCommit(n); }}
-      onBlur={() => { if (!(Number(text) > 0)) setText(String(value)); }}
-    />
   );
 }
 
