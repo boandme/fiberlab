@@ -146,7 +146,7 @@ export function SystemDesigner({ initialLayers, initial = DEFAULT_DESIGN }: { in
           {slider("pleat", "Pleat factor", pleat, setPleat, 1, 12, 0.5, "×", "Folded media area over face area. About 5 for a 1-inch pleated filter.")}
         </fieldset>
 
-        <details className="sheet p-4">
+        <details className="sheet p-4" open={initial.p0 !== DEFAULT_DESIGN.p0 || initial.qMax !== DEFAULT_DESIGN.qMax}>
           <summary className="cond cursor-pointer text-lg font-semibold">Fan curve</summary>
           <div className="mt-3 space-y-3">
             {slider("p0", "Shut-off pressure", p0, setP0, 10, 150, 5, "Pa")}
